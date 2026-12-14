@@ -420,6 +420,19 @@ const Footer: React.FC = () => (
 );
 
 const hasVoice = () => getStaticFiles().some((x) => x.name === "voz.mp3");
+const hasMusic = () => getStaticFiles().some((x) => x.name === "musica.mp3");
+
+// ---------- background music: "Una Tierra Diferente" (Los Musiqueros Entrerrianos) ----------
+// Low bed under the voice: rises a bit before the first word and after the last one, fades in/out.
+const MUSIC_UP = 0.45;   // with no voice
+const MUSIC_DUCK = 0.18; // under the voice
+const musicVolume = (f: number) => {
+  const vo0 = s(SCRIPT[0].t0), vo1 = s(SCRIPT[SCRIPT.length - 1].t1);
+  const duck = interpolate(f, [vo0 - 8, vo0, vo1, vo1 + 12], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const level = MUSIC_UP + (MUSIC_DUCK - MUSIC_UP) * duck;
+  const fade = interpolate(f, [0, 12, TOTAL - 40, TOTAL - 2], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return level * fade;
+};
 
 export const IncotermsV2: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: C.ink }}>
@@ -436,6 +449,7 @@ export const IncotermsV2: React.FC = () => (
     <Subtitles />
     <Avatar left={665} top={1170} size={290} offsetFrames={9} />
     <Footer />
+    {hasMusic() && <Audio src={staticFile("musica.mp3")} volume={musicVolume} />}
     {hasVoice() && <Audio src={staticFile("voz.mp3")} />}
   </AbsoluteFill>
 );
